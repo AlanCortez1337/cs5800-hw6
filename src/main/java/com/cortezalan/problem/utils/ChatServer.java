@@ -75,11 +75,6 @@ public class ChatServer {
 
         Message newMessage = new Message(sender, recipients, new Date(), message);
 
-        ArrayList<User> senderGotBlockedBy = new ArrayList<>(
-                userGotBlockedByReference.get(sender) != null ? userGotBlockedByReference.get(sender) : new ArrayList<>()
-        );
-        Message blockedMessageText = new Message(sender, recipients, new Date(), "Blocked Message");
-
         ArrayList<GroupChatConnection> connections;
 
         if (activeChats.containsKey(groupChatUsers)) {
@@ -152,7 +147,27 @@ public class ChatServer {
         }
     }
 
-    public void undoLastMessage() {
+    public void undoLastMessage(User sender, ArrayList<User> recipients) throws AccessDeniedException {
+        if (!activeUsers.contains(sender)) {
+            throw new AccessDeniedException("Sender needs to connect to chat server.");
+        }
 
+        ArrayList<User> groupChatUsers = new ArrayList<>(recipients);
+        groupChatUsers.addFirst(sender);
+
+        ArrayList<GroupChatConnection> connections;
+
+        if (activeChats.containsKey(groupChatUsers)) {
+
+            activeChats.get(groupChatUsers).undoMessage(sender);
+
+        } else {
+
+            GroupChat newGroupChat = new GroupChat(groupChatUsers);
+
+            activeChats.put(groupChatUsers, newGroupChat);
+
+            newGroupChat.undoMessage(sender);
+        }
     }
 }

@@ -15,9 +15,18 @@ public class ChatHistory implements PropertyChangeListener {
         return this.history.getLast();
     }
 
+    public void removeLastMessage(User sender) {
+        for (int i = this.history.size() - 1; i >= 0; i--) {
+            Message message = history.get(i);
+            if (message.getSender().equals(sender)) {
+                history.remove(i);
+                break;
+            }
+        }
+    }
 
     @Override
     public void propertyChange(PropertyChangeEvent event) {
-        history.add((Message) event.getNewValue());
+        history.addLast((Message) event.getNewValue());
     }
 }

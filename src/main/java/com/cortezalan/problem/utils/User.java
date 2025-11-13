@@ -71,8 +71,16 @@ public class User {
         }
     }
 
-    public void undoLastMessage() {
+    public void undoLastMessage(ArrayList<User> recipients) {
+        try {
+            if (chatServerInstance == null) {
+                throw new AccessDeniedException("User must first connect before blocking another user");
+            }
 
+            chatServerInstance.undoLastMessage(this, recipients);
+        }  catch (AccessDeniedException | NoSuchElementException e) {
+            System.err.println("ERROR BLOCKING USER: " + e.getMessage());
+        }
     }
 
     @Override

@@ -6,7 +6,7 @@ import java.beans.PropertyChangeSupport;
 public class GroupChatConnection {
     private PropertyChangeSupport support = new PropertyChangeSupport(this);
     private User user;
-    private Message message;
+    private MessageMemento messagesSent;
 
     public GroupChatConnection(User user) {
         this.user = user;
@@ -25,7 +25,17 @@ public class GroupChatConnection {
     }
 
     public void sendMessage(Message message) {
-        support.firePropertyChange("message", this.message, message);
-        this.message = message;
+        if (this.messagesSent == null) {
+            this.messagesSent = new MessageMemento();
+        }
+
+        Message previousMessage = this.messagesSent.getMessages().isEmpty() ? null : this.messagesSent.getMessages().peek();
+
+        support.firePropertyChange("message", previousMessage, message);
+        this.messagesSent.addNewMessage(message);
+    }
+
+    public void undoMessage() {
+        this.messagesSent.removeMostRecentMessage();
     }
 }

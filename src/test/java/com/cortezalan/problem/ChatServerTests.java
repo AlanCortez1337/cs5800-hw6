@@ -220,4 +220,25 @@ public class ChatServerTests {
 
         assertEquals(expectedResult, outContent.toString().trim().replace("\r\n", "\n"));
     }
+
+    @Test
+    public void undoMessage() {
+        ArrayList<User> recipients = new ArrayList<>();
+
+        recipients.add(user2);
+        user1.sendMessage("Hello World!", recipients);
+        user1.sendMessage("Goodbye World", recipients);
+
+        user1.undoLastMessage(recipients);
+
+        user2.recieveLatestMessage();
+
+        String expectedResult = "Alan123#0001 sent message to:\nRohan456#0002 \n" +
+                "Alan123#0001 sent message to:\nRohan456#0002 \n" +
+                "Alan123#0001 sent: \n" +
+                "Hello World! @ " + new Date() + "\n" +
+                "to: Rohan456#0002";
+
+        assertEquals(expectedResult, outContent.toString().trim().replace("\r\n", "\n"));
+    }
 }

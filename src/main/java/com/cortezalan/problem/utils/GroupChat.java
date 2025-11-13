@@ -26,6 +26,17 @@ public class GroupChat {
         }
     }
 
+    public void undoMessage(User sender) {
+
+        chatHistory.removeLastMessage(sender);
+
+        for (GroupChatConnection connection : this.activeConnections) {
+            if(Objects.equals(connection.getUser().toString(), sender.toString())) {
+                connection.undoMessage();
+            }
+        }
+    }
+
     public ArrayList<GroupChatConnection> getConnections() {
         return this.activeConnections;
     }
