@@ -170,4 +170,8 @@ public class ChatServer {
             newGroupChat.undoMessage(sender);
         }
     }
+
+    public GroupChat getGroupChat(ArrayList<User> groupChatUsers) {
+        return activeChats.getOrDefault(groupChatUsers, null);
+    }
 }

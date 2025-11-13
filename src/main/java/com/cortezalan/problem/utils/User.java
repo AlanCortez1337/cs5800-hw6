@@ -2,9 +2,10 @@ package com.cortezalan.problem.utils;
 
 import java.nio.file.AccessDeniedException;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-public class User {
+public class User implements IterableUser{
 
     private String userName;
     private String id;
@@ -86,5 +87,31 @@ public class User {
     @Override
     public String toString() {
         return userName + "#" + id;
+    }
+
+    @Override
+    public Iterator iterator(User userToSearchWith) {
+        try {
+            if (chatServerInstance == null) {
+                throw new AccessDeniedException("User must first connect before blocking another user");
+            }
+
+            ArrayList<User> groupChatUsers = new ArrayList<>();
+            groupChatUsers.add(userToSearchWith);
+            groupChatUsers.add(this);
+
+            GroupChat groupChat = chatServerInstance.getGroupChat(groupChatUsers);
+
+            if (groupChat == null) {
+                throw new NoSuchElementException("You do not have a group chat with this user.");
+            }
+
+            return groupChat.getChatHistory().iterator(userToSearchWith);
+
+        }  catch (AccessDeniedException | NoSuchElementException e) {
+            System.err.println("ERROR GETTING USER MESSAGE ITERATOR: " + e.getMessage());
+        }
+
+        return null;
     }
 }

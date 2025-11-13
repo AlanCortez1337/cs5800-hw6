@@ -43,18 +43,6 @@ public class ChatServerTests {
         System.setErr(originalErr);
     }
 
-//    @Test
-//    public void registerUserTest() {
-//        String notificationResult = emailChannel.sendNotification();
-//        assertEquals("Made Cash Payment, Sent Email Notification.", notificationResult);
-//    }
-//
-//    @Test
-//    public void unregisterUserTest() {
-//        String notificationResult = smsChannel.sendNotification();
-//        assertEquals("Made Online Payment, Sent SMS Notification.", notificationResult);
-//    }
-
     @Test
     public void sendMessageToOnePerson() {
         ArrayList<User> recipients = new ArrayList<>();
@@ -126,7 +114,6 @@ public class ChatServerTests {
         recipients.add(user3);
         user2.sendMessage("Hello world!", recipients);
         user2.sendMessage("Goodbye world!", recipients);
-
         user3.recieveAllMessages();
 
         String expectedResult = "Rohan456#0002 sent message to:\nCesar789#0003 \n" +
@@ -148,7 +135,6 @@ public class ChatServerTests {
         recipients.add(user1);
         user2.sendMessage("Hello world!", recipients);
         user2.sendMessage("Goodbye world!", recipients);
-
         user3.recieveAllMessages();
 
         String expectedResult = "Rohan456#0002 sent message to:\nCesar789#0003 \nAlan123#0001 \n" +
@@ -213,10 +199,10 @@ public class ChatServerTests {
 
         String expectedResult = "Alan123#0001 sent message to:\nRohan456#0002 \n" +
                 "Cesar789#0003 sent message to:\nRohan456#0002 \n" +
+                "BLOCKED MESSAGE FROM: Alan123#0001\n" +
                 "Cesar789#0003 sent: \n" +
                 "Hello World! @ " + new Date() + "\n" +
-                "to: Rohan456#0002 \n" +
-                "BLOCKED MESSAGE FROM: Alan123#0001";
+                "to: Rohan456#0002";
 
         assertEquals(expectedResult, outContent.toString().trim().replace("\r\n", "\n"));
     }
@@ -240,5 +226,34 @@ public class ChatServerTests {
                 "to: Rohan456#0002";
 
         assertEquals(expectedResult, outContent.toString().trim().replace("\r\n", "\n"));
+    }
+
+    @Test
+    public void iterateThroughAllMessages() {
+        ArrayList<User> recipients = new ArrayList<>();
+
+        recipients.add(user2);
+        user1.sendMessage("Hello World!", recipients);
+        user1.sendMessage("I like mango's", recipients);
+        user1.sendMessage("Goodbye World", recipients);
+
+        user2.iterator(user1);
+
+        String expectedResult = "Alan123#0001 sent message to:\nRohan456#0002 \n" +
+                "Alan123#0001 sent message to:\nRohan456#0002 \n" +
+                "Alan123#0001 sent message to:\nRohan456#0002 \n" +
+                "All of Alan123#0001 messages:\n" +
+                "Alan123#0001 sent: \n" +
+                "Hello World! @ " + new Date() + "\n" +
+                "to: Rohan456#0002 \n" +
+                "Alan123#0001 sent: \n" +
+                "I like mango's @ " + new Date() + "\n" +
+                "to: Rohan456#0002 \n" +
+                "Alan123#0001 sent: \n" +
+                "Goodbye World @ " + new Date() + "\n" +
+                "to: Rohan456#0002";
+
+        assertEquals(expectedResult, outContent.toString().trim().replace("\r\n", "\n"));
+
     }
 }
